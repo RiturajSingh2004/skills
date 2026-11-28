@@ -1,0 +1,22 @@
+{
+  "name": "rituraj-skills",
+  "owner": {
+    "name": "Rituraj Singh",
+    "url": "https://github.com/RiturajSingh2004"
+  },
+  "metadata": {
+    "description": "Portable Agent Skills collection compatible with Claude Code, Google Antigravity, Codex, OpenCode, Cursor, and AGENTS.md harnesses.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "system-architecture-diagrams",
+      "description": "Generates publication-grade 300-DPI system architecture diagrams programmatically in Python across 4 styles (Zoned Pastel Cards, Cloud Icon Clusters, ByteByteGo Icon Flow, and System Design Blueprint Poster).",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/system-architecture-diagrams"
+      ]
+    }
+  ]
+}
