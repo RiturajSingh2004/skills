@@ -1,4 +1,4 @@
-# `system-architecture-diagrams` — Universal Agent Skill (v2.0)
+# `system-architecture-diagrams` — Universal Agent Skill (v2.1)
 
 A cross-agent skill package for generating **clean, layout-validated, 100% programmatic diagrams** as **300-DPI PNG**, **vector SVG**, and **standalone Interactive HTML** — requiring **only Python + `matplotlib` + `numpy`** (zero Node.js, zero Graphviz binary, zero blurry AI image slop).
 
@@ -64,9 +64,10 @@ system-architecture-diagrams/
 │   ├── style-recipes.md            # Exact palettes, layout math, and anti-overlap rules
 │   └── repository-authoring.md     # Source-backed codebase grounding contract
 ├── scripts/
-│   ├── diagram_kit.py              # Pure-Python primitives for all 7 styles + Interactive HTML export
+│   ├── diagram_kit.py              # Pure-Python primitives for all 7 styles + clickable SVG HTML export
+│   ├── auto_layout.py              # Pure-Python zero-coordinate auto-layout solver
 │   ├── layout_validator.py         # Automated overlap, bounds, pill-collision & text overflow gate
-│   ├── render_spec.py              # Declarative JSON spec -> PNG + SVG + Interactive HTML
+│   ├── render_spec.py              # Declarative JSON spec + --highlight-diff -> PNG + SVG + HTML
 │   ├── doctor.py                   # Environment & skill integrity diagnostics
 │   └── install_skill.py            # Cross-harness skill installer
 ├── examples/
@@ -78,6 +79,7 @@ system-architecture-diagrams/
 │   ├── 06_dataflow_pipeline.py     # Style 6: Data-Flow / ML Pipeline
 │   ├── 07_erd_schema.py            # Style 7: ERD / Database Schema
 │   ├── spec_rag_platform.json      # Declarative JSON spec example
+│   ├── spec_zero_coord_pr_diff.json # Zero-coordinate auto-layout + PR diff spec example
 │   └── previews/                   # Rendered 300-DPI PNG, SVG & Interactive HTML previews
 └── tests/
     └── test_skill.py               # Automated tests for validator, renderer, HTML export & all examples
