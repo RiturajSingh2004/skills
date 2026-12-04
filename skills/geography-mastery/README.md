@@ -1,13 +1,12 @@
-# `regional-geography-mastery` — Unabridged Graduate Regional Geography Skill
+# `geography-mastery` — Unabridged Graduate Regional Geography Skill
 
 An open, cross-agent skill package for generating exhaustive, graduate-level ("above-UPSC") **20-point regional geography dossiers** for any region on Earth—pairing formal spatial theories, process physics, live official data, and visually verified dual-scale cartography with an automated **NCERT-style two-column PDF compiler** (`scripts/md2pdf.py`).
 
 ## Included Files
 
 ```text
-regional-geography-mastery/
+geography-mastery/
 ├── SKILL.md                                             # Standard agent skill manifest & 20-point specification
-├── geography_skill.md                                   # Identical standalone skill specification copy
 ├── README.md                                            # Skill overview & NCERT PDF usage
 ├── scripts/
 │   └── md2pdf.py                                        # Dual-column NCERT HTML-to-PDF compiler (via Edge/Chromium)
@@ -36,7 +35,7 @@ python scripts/md2pdf.py examples/us_west_geography.md us_west_geography.pdf \
 
 ```bash
 # Universal skills CLI
-npx skills add RiturajSingh2004/skills --skill regional-geography-mastery
+npx skills add RiturajSingh2004/skills --skill geography-mastery
 
 # Or clone directly into Google Antigravity global skills
 git clone https://github.com/RiturajSingh2004/skills.git ~/.gemini/config/plugins/rituraj-skills

@@ -1,5 +1,5 @@
 ---
-name: regional-geography-mastery
+name: geography-mastery
 description: >
   Teaches exhaustive, graduate-level ("above-UPSC") regional geography with
   ZERO compression and NO page or length limits for any user-specified region

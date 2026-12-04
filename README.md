@@ -28,7 +28,7 @@ Because every skill in this repository uses strict, minimal YAML frontmatter and
 | Skill | Description | Core Files (Click to Open) |
 | :--- | :--- | :--- |
 | **[`system-architecture-diagrams`](./skills/system-architecture-diagrams/)** | Generates crisp, zero-overlap, 300-DPI system architecture diagrams **100% programmatically in Python** (never blurry AI-generated image slop) across **4 canonical styles**: Zoned Pastel Cards, Cloud Icon Clusters, ByteByteGo Icon Flow (with real vector brand marks), and System Design Blueprint Posters. | • [`SKILL.md`](./skills/system-architecture-diagrams/SKILL.md) *(Agent instructions)*<br>• [`README.md`](./skills/system-architecture-diagrams/README.md) *(Skill overview)*<br>• [`references/style-recipes.md`](./skills/system-architecture-diagrams/references/style-recipes.md) *(Palettes & layout math)*<br>• [`scripts/diagram_kit.py`](./skills/system-architecture-diagrams/scripts/diagram_kit.py) *(Vector primitives & brand logos)*<br>• [`scripts/install_skill.py`](./skills/system-architecture-diagrams/scripts/install_skill.py) *(Multi-agent installer)* |
-| **[`regional-geography-mastery`](./skills/regional-geography-mastery/)** | Teaches exhaustive, graduate-level regional geography with zero compression for any region on Earth—combining formal geographic theories, live official statistics, boundary-verified dual-scale maps, and an automated **NCERT-style two-column PDF compiler** with full-page map plates. | • [`SKILL.md`](./skills/regional-geography-mastery/SKILL.md) *(Standard manifest)*<br>• [`geography_skill.md`](./skills/regional-geography-mastery/geography_skill.md) *(Standalone skill spec)*<br>• [`README.md`](./skills/regional-geography-mastery/README.md) *(Skill guide)*<br>• [`scripts/md2pdf.py`](./skills/regional-geography-mastery/scripts/md2pdf.py) *(NCERT PDF compiler)*<br>• [`examples/`](./skills/regional-geography-mastery/examples/) *(3 full `.md` + `.pdf` dossiers)* |
+| **[`geography-mastery`](./skills/geography-mastery/)** | Teaches exhaustive, graduate-level regional geography with zero compression for any region on Earth—combining formal geographic theories, live official statistics, boundary-verified dual-scale maps, and an automated **NCERT-style two-column PDF compiler** with full-page map plates. | • [`SKILL.md`](./skills/geography-mastery/SKILL.md) *(Standard manifest)*<br>• [`README.md`](./skills/geography-mastery/README.md) *(Skill guide)*<br>• [`scripts/md2pdf.py`](./skills/geography-mastery/scripts/md2pdf.py) *(NCERT PDF compiler)*<br>• [`examples/`](./skills/geography-mastery/examples/) *(3 full `.md` + `.pdf` dossiers)* |
 
 ---
 
@@ -169,9 +169,8 @@ skills/
             ├── 03_bytebytego_flow.py         # Style 3 generator
             ├── 04_blueprint_poster.py        # Style 4 generator
             └── previews/                     # Rendered 300-DPI PNG previews
-    └── regional-geography-mastery/
+    └── geography-mastery/
         ├── SKILL.md                          # Core skill specification (agent manifest)
-        ├── geography_skill.md                # Standalone renamed skill specification
         ├── README.md                         # Skill-level documentation
         ├── scripts/
         │   └── md2pdf.py                     # NCERT two-column PDF compiler
