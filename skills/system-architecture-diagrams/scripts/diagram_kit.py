@@ -8,6 +8,9 @@ distort across aspect ratios.
 
 from __future__ import annotations
 
+import html
+import io
+import json
 import math
 import matplotlib.pyplot as plt
 import numpy as np
@@ -939,3 +942,428 @@ def draw_mini_table(
         for c, val in enumerate(row):
             ax.add_patch(Rectangle((x + c * cw, ry), cw, rh, facecolor="#FFF7ED", edgecolor="#FDBA74", linewidth=0.8, zorder=3))
             ax.text(x + (c + 0.5) * cw, ry + rh / 2, val, ha="center", va="center", fontsize=6.5, color="#431407", zorder=4)
+
+
+# =====================================================================
+#  STYLE 5: SEQUENCE DIAGRAM PRIMITIVES
+# =====================================================================
+def draw_lifeline(
+    ax,
+    x: float,
+    y_top: float,
+    y_bottom: float,
+    title: str,
+    subtitle: str = "",
+    color_key: str = "blue",
+    w: float = 2.1,
+    h: float = 0.78,
+):
+    """Draw a sequence diagram participant header, dashed lifeline, and footer cap."""
+    fill, border, ink = PALETTE_STYLE1.get(color_key, PALETTE_STYLE1["blue"])
+    # Dashed vertical lifeline
+    ax.plot([x, x], [y_bottom + 0.28, y_top - h], color="#94A3B8", linewidth=1.4, linestyle="--", zorder=1)
+    # Top participant box
+    draw_card(ax, x - w / 2, y_top - h, w, h, title, subtitle, color_key=color_key, title_size=8.8, sub_size=7.0)
+    # Bottom anchor cap
+    cap = FancyBboxPatch(
+        (x - w * 0.36, y_bottom),
+        w * 0.72,
+        0.28,
+        boxstyle="round,pad=0.02,rounding_size=0.08",
+        facecolor=fill,
+        edgecolor=border,
+        linewidth=1.1,
+        zorder=3,
+    )
+    ax.add_patch(cap)
+    ax.text(x, y_bottom + 0.14, title, ha="center", va="center", fontsize=7.2, fontweight="bold", color=ink, zorder=4)
+
+
+def draw_activation_bar(ax, x: float, y_top: float, y_bottom: float, color_key: str = "blue", w: float = 0.18):
+    """Draw a vertical execution activation bar centered on a lifeline."""
+    fill, border, _ = PALETTE_STYLE1.get(color_key, PALETTE_STYLE1["blue"])
+    ax.add_patch(
+        Rectangle((x - w / 2, y_bottom), w, y_top - y_bottom, facecolor=fill, edgecolor=border, linewidth=1.3, zorder=3)
+    )
+
+
+def draw_seq_message(
+    ax,
+    x1: float,
+    x2: float,
+    y: float,
+    label: str,
+    step: int | str | None = None,
+    is_return: bool = False,
+    is_async: bool = False,
+    color: str = "#334155",
+):
+    """Draw a horizontal sequence message (or self-call loop when x1 == x2)."""
+    ls = "--" if (is_return or is_async) else "-"
+    if abs(x1 - x2) < 0.05:
+        loop_w, loop_h = 0.65, 0.32
+        ax.plot([x1 + 0.09, x1 + loop_w, x1 + loop_w], [y, y, y - loop_h], color=color, linewidth=1.5, linestyle=ls, zorder=4)
+        arr = FancyArrowPatch(
+            (x1 + loop_w, y - loop_h),
+            (x1 + 0.09, y - loop_h),
+            arrowstyle="-|>,head_length=6,head_width=3.5",
+            color=color,
+            linewidth=1.5,
+            linestyle=ls,
+            zorder=4,
+        )
+        ax.add_patch(arr)
+        ax.text(
+            x1 + loop_w + 0.10,
+            y - loop_h / 2,
+            f"{f'[{step}] ' if step is not None else ''}{label}",
+            ha="left",
+            va="center",
+            fontsize=7.3,
+            fontweight="bold" if not is_return else "normal",
+            color=color,
+            bbox=dict(boxstyle="round,pad=0.14", facecolor="#FFFFFF", edgecolor="#E2E8F0", linewidth=0.8),
+            zorder=5,
+        )
+        return
+
+    sign = 1 if x2 > x1 else -1
+    sx, ex = x1 + sign * 0.10, x2 - sign * 0.10
+    arr = FancyArrowPatch(
+        (sx, y),
+        (ex, y),
+        arrowstyle="-|>,head_length=6.5,head_width=3.8",
+        color=color,
+        linewidth=1.6,
+        linestyle=ls,
+        zorder=4,
+    )
+    ax.add_patch(arr)
+    mx = (sx + ex) / 2
+    prefix = f"{step}. " if step is not None else ""
+    ax.text(
+        mx,
+        y + 0.14,
+        f"{prefix}{label}",
+        ha="center",
+        va="bottom",
+        fontsize=7.6,
+        fontweight="bold" if not is_return else "normal",
+        color=color,
+        bbox=dict(boxstyle="round,pad=0.14", facecolor="#FFFFFF", edgecolor="#CBD5E1", linewidth=0.75),
+        zorder=5,
+    )
+
+
+def draw_seq_frame(ax, x: float, y: float, w: float, h: float, kind: str = "alt", condition: str = ""):
+    """Draw a UML sequence interaction frame (alt / opt / loop / par)."""
+    rect = FancyBboxPatch(
+        (x, y),
+        w,
+        h,
+        boxstyle="round,pad=0.02,rounding_size=0.08",
+        facecolor="#F8FAFC",
+        edgecolor="#64748B",
+        linewidth=1.2,
+        linestyle="--",
+        alpha=0.55,
+        zorder=1,
+    )
+    ax.add_patch(rect)
+    tag_w = max(0.75, len(kind) * 0.11 + 0.35)
+    ax.add_patch(Rectangle((x, y + h - 0.30), tag_w, 0.30, facecolor="#334155", edgecolor="none", zorder=2))
+    ax.text(x + tag_w / 2, y + h - 0.15, kind.upper(), ha="center", va="center", fontsize=7.4, fontweight="bold", color="#FFFFFF", zorder=3)
+    if condition:
+        ax.text(
+            x + tag_w + 0.15,
+            y + h - 0.15,
+            f"[{condition}]",
+            ha="left",
+            va="center",
+            fontsize=7.5,
+            fontweight="bold",
+            color="#334155",
+            bbox=dict(boxstyle="round,pad=0.12", facecolor="#FFFFFF", edgecolor="#CBD5E1", linewidth=0.7),
+            zorder=6,
+        )
+
+
+# =====================================================================
+#  STYLE 6: DATA-FLOW / ML PIPELINE PRIMITIVES
+# =====================================================================
+def draw_pipeline_stage(
+    ax,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    title: str,
+    subtitle: str = "",
+    metric: str = "",
+    color_key: str = "teal",
+    step: int | str | None = None,
+):
+    """Draw a data/ML pipeline stage card with an optional inline telemetry pill."""
+    draw_card(ax, x, y, w, h, title, subtitle, color_key=color_key, step=step)
+    if metric:
+        _, border, ink = PALETTE_STYLE1.get(color_key, PALETTE_STYLE1["teal"])
+        pill_w = min(w - 0.24, max(1.15, len(metric) * 0.082 + 0.26))
+        pill = FancyBboxPatch(
+            (x + (w - pill_w) / 2, y - 0.14),
+            pill_w,
+            0.26,
+            boxstyle="round,pad=0.02,rounding_size=0.08",
+            facecolor="#FFFFFF",
+            edgecolor=border,
+            linewidth=1.1,
+            zorder=5,
+        )
+        ax.add_patch(pill)
+        ax.text(x + w / 2, y - 0.01, metric, ha="center", va="center", fontsize=6.9, fontweight="bold", color=ink, zorder=6)
+
+
+def draw_stream_bus(ax, x1: float, x2: float, y: float, label: str, color: str = "#6366F1"):
+    """Draw a horizontal streaming/event bus bar with a centered topic badge."""
+    ax.plot([x1, x2], [y, y], color=color, linewidth=3.4, solid_capstyle="round", zorder=3)
+    ax.text(
+        (x1 + x2) / 2,
+        y,
+        label,
+        ha="center",
+        va="center",
+        fontsize=7.6,
+        fontweight="bold",
+        color="#FFFFFF",
+        bbox=dict(boxstyle="round,pad=0.22", facecolor=color, edgecolor="#FFFFFF", linewidth=1.2),
+        zorder=5,
+    )
+
+
+# =====================================================================
+#  STYLE 7: ERD / DATABASE SCHEMA PRIMITIVES
+# =====================================================================
+def draw_erd_table(
+    ax,
+    x: float,
+    y: float,
+    w: float,
+    table_name: str,
+    columns: list[tuple[str, str, str]],
+    header_color: str = "#1E3A8A",
+    row_h: float = 0.30,
+) -> dict[str, dict[str, tuple[float, float]]]:
+    """
+    Draw an ERD table box with PK/FK/UK badges.
+    columns: list of (key_badge, col_name, col_type), e.g. [("PK", "id", "UUID"), ("FK", "user_id", "UUID")].
+    Returns anchor points {"left": (x, cy), "right": (x+w, cy)} for every column name.
+    """
+    header_h = 0.40
+    total_h = header_h + len(columns) * row_h
+    # Shadow + outer frame
+    ax.add_patch(
+        FancyBboxPatch((x + 0.04, y - 0.04), w, total_h, boxstyle="round,pad=0.02,rounding_size=0.08", facecolor="#E2E8F0", edgecolor="none", alpha=0.6, zorder=2)
+    )
+    ax.add_patch(
+        FancyBboxPatch((x, y), w, total_h, boxstyle="round,pad=0.02,rounding_size=0.08", facecolor="#FFFFFF", edgecolor="#94A3B8", linewidth=1.4, zorder=3)
+    )
+    # Header bar
+    ax.add_patch(Rectangle((x, y + total_h - header_h), w, header_h, facecolor=header_color, edgecolor="none", zorder=4))
+    ax.text(x + w / 2, y + total_h - header_h / 2, table_name, ha="center", va="center", fontsize=8.6, fontweight="bold", color="#FFFFFF", zorder=5)
+
+    anchors: dict[str, dict[str, tuple[float, float]]] = {}
+    badge_colors = {"PK": ("#FEF3C7", "#D97706", "#92400E"), "FK": ("#DBEAFE", "#2563EB", "#1E40AF"), "UK": ("#DCFCE7", "#16A34A", "#166534")}
+
+    for idx, (badge, col_name, col_type) in enumerate(columns):
+        ry = y + total_h - header_h - (idx + 1) * row_h
+        cy = ry + row_h / 2
+        if idx > 0:
+            ax.plot([x + 0.04, x + w - 0.04], [ry + row_h, ry + row_h], color="#E2E8F0", linewidth=0.8, zorder=4)
+        if badge and badge.upper() in badge_colors:
+            bf, bb, bi = badge_colors[badge.upper()]
+            ax.add_patch(
+                FancyBboxPatch((x + 0.08, cy - 0.09), 0.34, 0.18, boxstyle="round,pad=0.01,rounding_size=0.04", facecolor=bf, edgecolor=bb, linewidth=0.8, zorder=5)
+            )
+            ax.text(x + 0.25, cy, badge.upper(), ha="center", va="center", fontsize=6.0, fontweight="bold", color=bi, zorder=6)
+        ax.text(x + 0.50, cy, col_name, ha="left", va="center", fontsize=7.4, fontweight="bold" if badge.upper() == "PK" else "normal", color="#0F172A", zorder=5)
+        ax.text(x + w - 0.10, cy, col_type, ha="right", va="center", fontsize=6.8, color="#64748B", zorder=5)
+        anchors[col_name] = {"left": (x, cy), "right": (x + w, cy)}
+    return anchors
+
+
+def draw_erd_relation(
+    ax,
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    cardinality: str = "1:N",
+    label: str = "",
+    color: str = "#475569",
+    mid_x: float | None = None,
+):
+    """Draw an orthogonal ERD relationship connector with cardinality pill."""
+    mx = mid_x if mid_x is not None else (p1[0] + p2[0]) / 2.0
+    ax.plot([p1[0], mx, mx, p2[0]], [p1[1], p1[1], p2[1], p2[1]], color=color, linewidth=1.5, zorder=3)
+    # Endpoint markers
+    ax.add_patch(Circle(p1, 0.055, facecolor="#FFFFFF", edgecolor=color, linewidth=1.4, zorder=4))
+    ax.add_patch(Circle(p2, 0.055, facecolor=color, edgecolor=color, linewidth=1.4, zorder=4))
+    badge_text = f"{cardinality} {label}".strip()
+    ax.text(
+        mx,
+        (p1[1] + p2[1]) / 2.0,
+        badge_text,
+        ha="center",
+        va="center",
+        fontsize=6.8,
+        fontweight="bold",
+        color="#1E293B",
+        bbox=dict(boxstyle="round,pad=0.14", facecolor="#F8FAFC", edgecolor="#94A3B8", linewidth=0.9),
+        zorder=5,
+    )
+
+
+# =====================================================================
+#  STANDALONE INTERACTIVE HTML EXPORT (Zoom/Pan, Inspector, Dark/Light)
+# =====================================================================
+def export_interactive_html(
+    fig,
+    out_path: str,
+    title: str = "System Architecture Diagram",
+    subtitle: str = "",
+    nodes: list[dict] | None = None,
+    validation_report: dict | None = None,
+    bg: str = "#FAFBFD",
+) -> str:
+    """
+    Export a Matplotlib figure as a zero-dependency standalone interactive HTML viewer
+    with inline SVG, zoom/pan controls, node search & Semantic Inspector sidebar,
+    source-file citations, light/dark chrome toggle, and one-click SVG download.
+    """
+    svg_buf = io.StringIO()
+    fig.savefig(svg_buf, format="svg", facecolor=bg, bbox_inches="tight", pad_inches=0.18)
+    svg_markup = svg_buf.getvalue()
+    # Strip XML declaration so SVG embeds cleanly in HTML5
+    if svg_markup.lstrip().startswith("<?xml"):
+        svg_markup = svg_markup[svg_markup.find("<svg") :]
+
+    nodes_json = json.dumps(nodes or [], indent=2)
+    val_badge = ""
+    if validation_report:
+        ok = validation_report.get("ok", True)
+        errs = validation_report.get("error_count", 0)
+        warns = validation_report.get("warning_count", 0)
+        cls = "badge-ok" if ok else "badge-err"
+        val_badge = f'<span class="badge {cls}">Layout Gate: {"PASS" if ok else "FAIL"} ({errs} err / {warns} warn)</span>'
+
+    doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{html.escape(title)}</title>
+<style>
+  :root {{ --bg: #f8fafc; --panel: #ffffff; --border: #e2e8f0; --text: #0f172a; --muted: #475569; --accent: #2563eb; }}
+  body.dark {{ --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #60a5fa; }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }}
+  header {{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--border); }}
+  header h1 {{ margin: 0; font-size: 16px; }}
+  header p {{ margin: 2px 0 0; font-size: 12px; color: var(--muted); }}
+  .toolbar {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+  button {{ background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; }}
+  button:hover {{ border-color: var(--accent); }}
+  .badge {{ font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 600; }}
+  .badge-ok {{ background: #dcfce7; color: #166534; }}
+  .badge-err {{ background: #fee2e2; color: #991b1b; }}
+  main {{ flex: 1; display: flex; min-height: 0; }}
+  #viewport {{ flex: 1; overflow: hidden; position: relative; cursor: grab; background: var(--bg); }}
+  #viewport:active {{ cursor: grabbing; }}
+  #stage {{ transform-origin: 0 0; position: absolute; top: 20px; left: 20px; }}
+  #stage svg {{ display: block; max-width: none; height: auto; border-radius: 10px; box-shadow: 0 8px 28px rgba(15,23,42,0.10); }}
+  aside {{ width: 320px; background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }}
+  .search-wrap {{ padding: 10px 12px; border-bottom: 1px solid var(--border); }}
+  .search-wrap input {{ width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; }}
+  #node-list {{ flex: 1; overflow-y: auto; padding: 8px 12px; }}
+  .node-card {{ border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; cursor: pointer; background: var(--bg); }}
+  .node-card:hover, .node-card.active {{ border-color: var(--accent); }}
+  .node-title {{ font-weight: 700; font-size: 13px; }}
+  .node-meta {{ font-size: 11px; color: var(--muted); margin-top: 3px; }}
+  .node-exp {{ font-size: 12px; margin-top: 6px; line-height: 1.45; }}
+  .src-chip {{ display: inline-block; margin-top: 6px; font-family: ui-monospace, monospace; font-size: 11px; background: rgba(37,99,235,0.12); color: var(--accent); padding: 2px 6px; border-radius: 4px; }}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>{html.escape(title)} {val_badge}</h1>
+    <p>{html.escape(subtitle or "Interactive Architecture Viewer — Wheel to zoom, drag to pan, click nodes in inspector")}</p>
+  </div>
+  <div class="toolbar">
+    <button onclick="zoomBy(1.2)">Zoom +</button>
+    <button onclick="zoomBy(0.83)">Zoom -</button>
+    <button onclick="resetView()">Fit</button>
+    <button onclick="toggleTheme()">Light / Dark</button>
+    <button onclick="downloadSVG()">Download SVG</button>
+    <button onclick="window.print()">Print / PDF</button>
+  </div>
+</header>
+<main>
+  <div id="viewport"><div id="stage">{svg_markup}</div></div>
+  <aside>
+    <div class="search-wrap"><input id="search" placeholder="Search components, zones, files..." oninput="renderNodes()" /></div>
+    <div id="node-list"></div>
+  </aside>
+</main>
+<script>
+const NODES = {nodes_json};
+let scale = 0.72, tx = 20, ty = 20, dragging = false, sx = 0, sy = 0;
+const vp = document.getElementById("viewport");
+const stage = document.getElementById("stage");
+
+function applyTransform() {{ stage.style.transform = `translate(${{tx}}px, ${{ty}}px) scale(${{scale}})`; }}
+function zoomBy(f) {{ scale = Math.min(3.0, Math.max(0.2, scale * f)); applyTransform(); }}
+function resetView() {{
+  const svg = stage.querySelector("svg");
+  if (svg) {{
+    const r = vp.getBoundingClientRect();
+    const w = svg.viewBox.baseVal.width || svg.getBoundingClientRect().width || 1200;
+    const h = svg.viewBox.baseVal.height || svg.getBoundingClientRect().height || 800;
+    scale = Math.min((r.width - 40) / w, (r.height - 40) / h, 1.0);
+  }} else {{ scale = 0.72; }}
+  tx = 20; ty = 20; applyTransform();
+}}
+vp.addEventListener("wheel", (e) => {{ e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 0.89); }}, {{ passive: false }});
+vp.addEventListener("mousedown", (e) => {{ dragging = true; sx = e.clientX - tx; sy = e.clientY - ty; }});
+window.addEventListener("mouseup", () => dragging = false);
+window.addEventListener("mousemove", (e) => {{ if (!dragging) return; tx = e.clientX - sx; ty = e.clientY - sy; applyTransform(); }});
+
+function toggleTheme() {{ document.body.classList.toggle("dark"); }}
+function downloadSVG() {{
+  const svg = stage.querySelector("svg").outerHTML;
+  const blob = new Blob([svg], {{ type: "image/svg+xml;charset=utf-8" }});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "{html.escape(title.lower().replace(' ', '_'))}.svg";
+  a.click();
+}}
+function renderNodes() {{
+  const q = document.getElementById("search").value.toLowerCase();
+  const list = document.getElementById("node-list");
+  const filtered = NODES.filter(n => JSON.stringify(n).toLowerCase().includes(q));
+  if (!filtered.length) {{ list.innerHTML = '<p style="color:var(--muted);font-size:12px;">No annotated components match.</p>'; return; }}
+  list.innerHTML = filtered.map((n, i) => `
+    <div class="node-card" onclick="this.classList.toggle('active')">
+      <div class="node-title">${{n.step ? '#' + n.step + ' · ' : ''}}${{n.title || n.id}}</div>
+      <div class="node-meta">${{n.zone ? 'Zone: ' + n.zone : ''}} ${{n.subtitle ? '· ' + n.subtitle.replace(/\\n/g, ' ') : ''}}</div>
+      ${{n.explanation ? `<div class="node-exp">${{n.explanation}}</div>` : ''}}
+      ${{n.source_file ? `<div class="src-chip">${{n.source_file}}</div>` : ''}}
+    </div>
+  `).join("");
+}}
+renderNodes();
+window.addEventListener("load", resetView);
+</script>
+</body>
+</html>"""
+
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write(doc)
+    return out_path

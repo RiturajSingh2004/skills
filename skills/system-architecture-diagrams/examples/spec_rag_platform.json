@@ -1,0 +1,118 @@
+{
+  "title": "Source-Backed Agentic RAG Platform",
+  "subtitle": "Declarative JSON Spec -> Automated Layout Gate -> 300-DPI PNG + SVG + Interactive HTML",
+  "style": "zoned_cards",
+  "canvas": {
+    "width": 17.6,
+    "height": 9.8,
+    "bg": "#FAFBFD"
+  },
+  "zones": [
+    { "id": "clients", "title": "1. CLIENTS & EDGE", "x": 0.45, "y": 5.35, "w": 3.4, "h": 3.1, "color": "slate" },
+    { "id": "orchestration", "title": "2. AGENTIC ORCHESTRATION", "x": 4.45, "y": 5.35, "w": 7.6, "h": 3.1, "color": "purple" },
+    { "id": "llms", "title": "3. MODEL PROVIDERS", "x": 12.65, "y": 5.35, "w": 4.5, "h": 3.1, "color": "amber" },
+    { "id": "knowledge", "title": "4. HYBRID RETRIEVAL & OBSERVABILITY", "x": 0.45, "y": 0.65, "w": 16.7, "h": 3.8, "color": "teal", "pill_x_offset": 12.5 }
+  ],
+  "nodes": [
+    {
+      "id": "web_ui",
+      "zone": "clients",
+      "title": "Web Dashboard",
+      "subtitle": "Gradio / React UI\nStreaming SSE",
+      "x": 0.75, "y": 6.85, "w": 2.8, "h": 1.15,
+      "color": "slate", "step": 1,
+      "source_file": "gradio_app.py:create_web_interface",
+      "explanation": "Browser UI submitting user queries, risk profiles, and CSV uploads over streaming HTTP."
+    },
+    {
+      "id": "api_gw",
+      "zone": "clients",
+      "title": "API Gateway",
+      "subtitle": "JWT Auth + Rate Limit\nRequest Tracing",
+      "x": 0.75, "y": 5.55, "w": 2.8, "h": 1.05,
+      "color": "blue", "step": 2,
+      "source_file": "api/gateway.py:verify_token",
+      "explanation": "Terminates TLS, enforces per-tenant rate limits, and injects W3C trace IDs."
+    },
+    {
+      "id": "supervisor",
+      "zone": "orchestration",
+      "title": "Supervisor Planner",
+      "subtitle": "Query Decomposition\nAgent Routing",
+      "x": 4.80, "y": 6.15, "w": 3.1, "h": 1.55,
+      "color": "purple", "step": 3,
+      "source_file": "fin/orchestrator.py:_plan_execution",
+      "explanation": "Plans specialist subtasks and dispatches concurrent async agent executions."
+    },
+    {
+      "id": "react_pool",
+      "zone": "orchestration",
+      "title": "ReAct Agent Pool",
+      "subtitle": "Tool Calling Loop\nCross-Agent Handoff",
+      "x": 8.55, "y": 6.15, "w": 3.15, "h": 1.55,
+      "color": "purple", "step": 4,
+      "source_file": "fin/base_agent.py:_run_llm_react_loop",
+      "explanation": "Executes multi-step tool calls in parallel and synthesizes grounded domain answers."
+    },
+    {
+      "id": "llm_router",
+      "zone": "llms",
+      "title": "OpenAI-Compat Router",
+      "subtitle": "OpenAI / Gemini / Groq\nLocal Ollama Fallback",
+      "x": 13.00, "y": 6.15, "w": 3.8, "h": 1.55,
+      "color": "amber", "step": 5,
+      "source_file": "fin/llm.py:LLMClient",
+      "explanation": "Unified async LLM adapter with automatic provider discovery and tool-schema support."
+    },
+    {
+      "id": "vector_idx",
+      "zone": "knowledge",
+      "title": "Hybrid Vector + BM25",
+      "subtitle": "Dense Embeddings + RRF\nMetadata Filtering",
+      "x": 0.85, "y": 1.35, "w": 3.5, "h": 1.85,
+      "color": "teal", "step": 6,
+      "source_file": "retrieval/hybrid_index.py:search",
+      "explanation": "Combines dense HNSW cosine search with BM25 lexical scoring via Reciprocal Rank Fusion."
+    },
+    {
+      "id": "live_tools",
+      "zone": "knowledge",
+      "title": "Live External Tools",
+      "subtitle": "RPC + DeFiLlama + CoinGecko\nTTL Cache + Rate Limiter",
+      "x": 4.95, "y": 1.35, "w": 3.7, "h": 1.85,
+      "color": "teal", "step": 7,
+      "source_file": "fin/data_integration.py:DataIntegrationManager",
+      "explanation": "Thread-safe cached adapters for live blockchain RPCs, DeFi TVL, market prices, and FX."
+    },
+    {
+      "id": "trust_layer",
+      "zone": "knowledge",
+      "title": "Trust & Lineage Gate",
+      "subtitle": "Provenance Grading\nSQLite Run History",
+      "x": 9.25, "y": 1.35, "w": 3.55, "h": 1.85,
+      "color": "green", "step": 8,
+      "source_file": "fin/trust.py:TrustLayer",
+      "explanation": "Audits live vs. fallback sources, persists immutable runs, and exports HTML/JSON evidence packs."
+    },
+    {
+      "id": "eval_ci",
+      "zone": "knowledge",
+      "title": "Eval & Telemetry",
+      "subtitle": "Deterministic Evals\nLatency & Error Metrics",
+      "x": 13.40, "y": 1.35, "w": 3.35, "h": 1.85,
+      "color": "green", "step": 9,
+      "source_file": "evals/run_evals.py:run_evals",
+      "explanation": "Automated regression checks verifying routing accuracy, invariants, and latency budgets."
+    }
+  ],
+  "edges": [
+    { "from": "web_ui", "to": "api_gw", "color": "#2563EB" },
+    { "from": "api_gw", "to": "supervisor", "label": "Query", "color": "#4C1D95" },
+    { "from": "supervisor", "to": "react_pool", "label": "Subtasks", "color": "#7C3AED" },
+    { "from": "react_pool", "to": "llm_router", "label": "Tools + Prompt", "color": "#D97706" },
+    { "from": "react_pool", "to": "live_tools", "label": "Tool Calls", "color": "#0D9488", "points": [[9.6, 6.15], [9.6, 4.90], [6.8, 4.90], [6.8, 3.20]] },
+    { "from": "supervisor", "to": "vector_idx", "label": "Context", "color": "#0D9488", "points": [[5.6, 6.15], [5.6, 4.90], [2.6, 4.90], [2.6, 3.20]] },
+    { "from": "react_pool", "to": "trust_layer", "label": "Audit", "color": "#16A34A", "points": [[10.8, 6.15], [10.8, 3.20]] },
+    { "from": "trust_layer", "to": "eval_ci", "label": "Metrics", "color": "#16A34A" }
+  ]
+}

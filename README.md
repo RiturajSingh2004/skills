@@ -27,7 +27,7 @@ Because every skill in this repository uses strict, minimal YAML frontmatter and
 
 | Skill | Description | Core Files (Click to Open) |
 | :--- | :--- | :--- |
-| **[`system-architecture-diagrams`](./skills/system-architecture-diagrams/)** | Generates crisp, zero-overlap, 300-DPI system architecture diagrams **100% programmatically in Python** (never blurry AI-generated image slop) across **4 canonical styles**: Zoned Pastel Cards, Cloud Icon Clusters, ByteByteGo Icon Flow (with real vector brand marks), and System Design Blueprint Posters. | • [`SKILL.md`](./skills/system-architecture-diagrams/SKILL.md) *(Agent instructions)*<br>• [`README.md`](./skills/system-architecture-diagrams/README.md) *(Skill overview)*<br>• [`references/style-recipes.md`](./skills/system-architecture-diagrams/references/style-recipes.md) *(Palettes & layout math)*<br>• [`scripts/diagram_kit.py`](./skills/system-architecture-diagrams/scripts/diagram_kit.py) *(Vector primitives & brand logos)*<br>• [`scripts/install_skill.py`](./skills/system-architecture-diagrams/scripts/install_skill.py) *(Multi-agent installer)* |
+| **[`system-architecture-diagrams`](./skills/system-architecture-diagrams/)** | Generates crisp, **layout-validated**, 300-DPI PNG, vector SVG, and **standalone Interactive HTML** diagrams **100% programmatically in Python** across **7 canonical styles & diagram types**: Zoned Pastel Cards, Cloud Icon Clusters, ByteByteGo Icon Flow, System Design Blueprint Posters, Sequence Diagrams, Data-Flow / ML Pipelines, and ERD Schemas — with an automated overlap/bounds validator, declarative JSON spec renderer, and source-backed repository authoring contract. | • [`SKILL.md`](./skills/system-architecture-diagrams/SKILL.md) *(Agent instructions & Type Router)*<br>• [`README.md`](./skills/system-architecture-diagrams/README.md) *(Skill overview)*<br>• [`references/style-recipes.md`](./skills/system-architecture-diagrams/references/style-recipes.md) & [`repository-authoring.md`](./skills/system-architecture-diagrams/references/repository-authoring.md)<br>• [`scripts/diagram_kit.py`](./skills/system-architecture-diagrams/scripts/diagram_kit.py) *(7-style primitives + Interactive HTML)*<br>• [`scripts/layout_validator.py`](./skills/system-architecture-diagrams/scripts/layout_validator.py) & [`render_spec.py`](./skills/system-architecture-diagrams/scripts/render_spec.py)<br>• [`scripts/doctor.py`](./skills/system-architecture-diagrams/scripts/doctor.py) & [`install_skill.py`](./skills/system-architecture-diagrams/scripts/install_skill.py) |
 | **[`geography-mastery`](./skills/geography-mastery/)** | Teaches exhaustive, graduate-level regional geography with zero compression for any region on Earth—combining formal geographic theories, live official statistics, boundary-verified dual-scale maps, and an automated **NCERT-style two-column PDF compiler** with full-page map plates. | • [`SKILL.md`](./skills/geography-mastery/SKILL.md) *(Agent instructions)*<br>• [`README.md`](./skills/geography-mastery/README.md) *(Skill overview)*<br>• [`scripts/md2pdf.py`](./skills/geography-mastery/scripts/md2pdf.py) *(NCERT PDF compiler)*<br>• [`scripts/install_skill.py`](./skills/geography-mastery/scripts/install_skill.py) *(Multi-agent installer)*<br>• [`examples/`](./skills/geography-mastery/examples/) *(3 full `.md` + `.pdf` dossiers)* |
 
 ---
@@ -77,6 +77,50 @@ Click any section below to expand the rendered 300-DPI preview and jump directly
 - **Best for:** End-to-end system design posters with editorial headers, 3-color callouts (`Metrics` / `Options & Algo` / `Security`), 3D database cylinders, `#Hashtag` service blocks, segmented queues, and inline schema tables.
 
 [![Style 4 — System Design Blueprint Poster](./skills/system-architecture-diagrams/examples/previews/04_blueprint_poster.png)](./skills/system-architecture-diagrams/examples/04_blueprint_poster.py)
+
+</details>
+
+<details>
+<summary><b>5. Sequence Diagram</b> — Lifelines, Activation Bars, Self-Calls & UML <code>alt</code> Frames (Click to expand)</summary>
+<br>
+
+- **Source template:** [`skills/system-architecture-diagrams/examples/05_sequence_diagram.py`](./skills/system-architecture-diagrams/examples/05_sequence_diagram.py)
+- **Best for:** OAuth/JWT flows, cache-aside API lifecycles, webhook/RPC interaction traces.
+
+[![Style 5 — Sequence Diagram](./skills/system-architecture-diagrams/examples/previews/05_sequence_diagram.png)](./skills/system-architecture-diagrams/examples/05_sequence_diagram.py)
+
+</details>
+
+<details>
+<summary><b>6. Data-Flow / ML Pipeline</b> — Telemetry Pills & Streaming Event Bus (Click to expand)</summary>
+<br>
+
+- **Source template:** [`skills/system-architecture-diagrams/examples/06_dataflow_pipeline.py`](./skills/system-architecture-diagrams/examples/06_dataflow_pipeline.py)
+- **Best for:** Kafka/Flink streaming topologies, lakehouse ETL, ML feature stores, and training/serving loops.
+
+[![Style 6 — Data-Flow Pipeline](./skills/system-architecture-diagrams/examples/previews/06_dataflow_pipeline.png)](./skills/system-architecture-diagrams/examples/06_dataflow_pipeline.py)
+
+</details>
+
+<details>
+<summary><b>7. ERD / Database Schema</b> — PK/FK/UK Badges & Orthogonal Cardinality Connectors (Click to expand)</summary>
+<br>
+
+- **Source template:** [`skills/system-architecture-diagrams/examples/07_erd_schema.py`](./skills/system-architecture-diagrams/examples/07_erd_schema.py)
+- **Best for:** PostgreSQL/MySQL relational schemas and multi-tenant SaaS data models.
+
+[![Style 7 — ERD Schema](./skills/system-architecture-diagrams/examples/previews/07_erd_schema.png)](./skills/system-architecture-diagrams/examples/07_erd_schema.py)
+
+</details>
+
+<details>
+<summary><b>8. Declarative JSON Spec → Layout Gate → PNG + SVG + Standalone Interactive HTML</b> (Click to expand)</summary>
+<br>
+
+- **Source spec:** [`skills/system-architecture-diagrams/examples/spec_rag_platform.json`](./skills/system-architecture-diagrams/examples/spec_rag_platform.json)
+- **Outputs:** 300-DPI PNG + vector SVG + [Interactive HTML viewer](./skills/system-architecture-diagrams/examples/previews/08_spec_rag_platform.html) (zoom/pan, search, Semantic Node Inspector with `source_file` citations, light/dark toggle).
+
+[![Declarative JSON Spec Render](./skills/system-architecture-diagrams/examples/previews/08_spec_rag_platform.png)](./skills/system-architecture-diagrams/examples/spec_rag_platform.json)
 
 </details>
 
@@ -160,19 +204,29 @@ skills/
 │   └── SKILL.md                              # Starter boilerplate for authoring new skills
 └── skills/                                   # Individual kebab-case skill packages
     └── system-architecture-diagrams/
-        ├── SKILL.md                          # Core skill specification & workflow
+        ├── SKILL.md                          # Core skill specification & 7-style Type Router
         ├── README.md                         # Skill-level documentation
         ├── references/
-        │   └── style-recipes.md              # Palettes, typography & anti-overlap geometry
+        │   ├── style-recipes.md              # Palettes, typography & anti-overlap geometry
+        │   └── repository-authoring.md       # Source-backed codebase grounding contract
         ├── scripts/
-        │   ├── diagram_kit.py                # Reusable pure-Python vector primitives & logos
+        │   ├── diagram_kit.py                # 7-style vector primitives + Interactive HTML export
+        │   ├── layout_validator.py           # Automated overlap, bounds & pill-collision gate
+        │   ├── render_spec.py                # Declarative JSON spec -> PNG + SVG + HTML
+        │   ├── doctor.py                     # Environment & skill integrity diagnostics
         │   └── install_skill.py              # Cross-harness installer CLI
-        └── examples/
-            ├── 01_zoned_cards.py             # Style 1 generator
-            ├── 02_cloud_icons.py             # Style 2 generator
-            ├── 03_bytebytego_flow.py         # Style 3 generator
-            ├── 04_blueprint_poster.py        # Style 4 generator
-            └── previews/                     # Rendered 300-DPI PNG previews
+        ├── examples/
+        │   ├── 01_zoned_cards.py             # Style 1: Zoned Pastel Cards
+        │   ├── 02_cloud_icons.py             # Style 2: Cloud Icon Clusters
+        │   ├── 03_bytebytego_flow.py         # Style 3: ByteByteGo Icon Flow
+        │   ├── 04_blueprint_poster.py        # Style 4: System Design Blueprint Poster
+        │   ├── 05_sequence_diagram.py        # Style 5: Sequence Diagram
+        │   ├── 06_dataflow_pipeline.py       # Style 6: Data-Flow / ML Pipeline
+        │   ├── 07_erd_schema.py              # Style 7: ERD / Database Schema
+        │   ├── spec_rag_platform.json        # Declarative JSON spec example
+        │   └── previews/                     # Rendered 300-DPI PNG, SVG & Interactive HTML
+        └── tests/
+            └── test_skill.py                 # Automated validator, renderer & generator tests
     └── geography-mastery/
         ├── SKILL.md                          # Core skill specification (agent manifest)
         ├── README.md                         # Skill-level documentation

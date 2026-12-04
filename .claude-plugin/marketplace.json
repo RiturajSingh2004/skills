@@ -6,12 +6,12 @@
   },
   "metadata": {
     "description": "Portable Agent Skills collection compatible with Claude Code, Google Antigravity, Codex, OpenCode, Cursor, and AGENTS.md harnesses.",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   "plugins": [
     {
       "name": "system-architecture-diagrams",
-      "description": "Generates publication-grade 300-DPI system architecture diagrams programmatically in Python across 4 styles (Zoned Pastel Cards, Cloud Icon Clusters, ByteByteGo Icon Flow, and System Design Blueprint Poster).",
+      "description": "Generates layout-validated 300-DPI PNG, vector SVG, and standalone Interactive HTML diagrams programmatically in Python across 7 styles/types (Zoned Pastel Cards, Cloud Icon Clusters, ByteByteGo Icon Flow, System Design Blueprint Poster, Sequence Diagram, Data-Flow Pipeline, and ERD Schema) with automated overlap validation and declarative JSON spec rendering.",
       "source": "./",
       "strict": false,
       "skills": [

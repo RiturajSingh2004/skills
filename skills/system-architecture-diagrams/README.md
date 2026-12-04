@@ -1,42 +1,56 @@
-# `system-architecture-diagrams` — Universal Agent Skill
+# `system-architecture-diagrams` — Universal Agent Skill (v2.0)
 
-A cross-agent skill package for generating **clean, 100% programmatic, 300-DPI system architecture diagrams** (zero blurry AI-generated image slop) in **4 distinct visual styles**:
+A cross-agent skill package for generating **clean, layout-validated, 100% programmatic diagrams** as **300-DPI PNG**, **vector SVG**, and **standalone Interactive HTML** — requiring **only Python + `matplotlib` + `numpy`** (zero Node.js, zero Graphviz binary, zero blurry AI image slop).
 
-1. **Style 1 — Zoned Pastel Cards (`01_zoned_cards.py`)**: Clean engineering docs aesthetic (used in CogInfera v2)—dashed zone containers with header pills, soft pastel cards, circular step badges, and orthogonal routing buses.
-2. **Style 2 — Cloud Icon Clusters (`02_cloud_icons.py`)**: `mingrammer/diagrams`-style cloud topology—vibrant square rounded compute/network/DB/storage/AI icon tiles inside pale-blue cluster containers with crisp orthogonal connectors (works with zero Graphviz binary required, or via `diagrams` if installed).
-3. **Style 3 — ByteByteGo Illustrated Icon Flow (`03_bytebytego_flow.py`)**: Newsletter explainer style—flat duotone charcoal-outlined vector icons, circled step badges (`①`–`⑨`), dotted group containers, and ByteByteGo's signature slate-with-lime-highlight directional arrows.
-4. **Style 4 — System Design Blueprint Poster (`04_blueprint_poster.py`)**: High-density reference poster—editorial serif title, 3-color callout system (`Metrics` teal, `Options / Algo` blue, `Security` rose), `#F4F6F8` macro sections, 3D database/cache cylinders, `#Hashtag`-tagged service blocks, segmented message queues, and inline schema tables.
+## 7 Supported Diagram Types & Visual Styles
 
----
-
-## Multi-Agent Compatibility
-
-This folder follows the open **Agent Skills (`SKILL.md`)** specification with minimal, strict YAML frontmatter (`name` + `description` only) and tool-agnostic instructions, so the exact same folder works across:
-
-| Agent / Harness | Workspace Skill Path | Global Skill Path |
-| :--- | :--- | :--- |
-| **Antigravity (AGY)** | `<repo>/.agents/skills/system-architecture-diagrams/` | `~/.gemini/config/skills/system-architecture-diagrams/` |
-| **Claude Code** | `<repo>/.claude/skills/system-architecture-diagrams/` | `~/.claude/skills/system-architecture-diagrams/` |
-| **OpenAI Codex CLI** | `<repo>/.agents/skills/system-architecture-diagrams/` | `~/.codex/skills/system-architecture-diagrams/` |
-| **OpenCode** | `<repo>/.opencode/skills/system-architecture-diagrams/` *(or `.agents/skills/`)* | `~/.config/opencode/skills/system-architecture-diagrams/` |
-| **VS Code / GitHub Copilot** | `<repo>/.github/skills/system-architecture-diagrams/` | `~/.copilot/skills/system-architecture-diagrams/` |
-| **Cursor** | `<repo>/.cursor/skills/system-architecture-diagrams/` | `~/.cursor/skills/system-architecture-diagrams/` |
-| **DeepSeek / Aider / Cline / Custom Harnesses** | Reference `SKILL.md` in `<repo>/AGENTS.md` (supported automatically by the installer below) | Pass `SKILL.md` in system prompt or global rules |
+1. **Style 1 — Zoned Pastel Cards (`01_zoned_cards.py`)**: Clean engineering docs aesthetic—dashed zone containers with header pills, soft pastel cards, circular step badges, and orthogonal buses.
+2. **Style 2 — Cloud Icon Clusters (`02_cloud_icons.py`)**: `mingrammer/diagrams`-style cloud topology—vibrant rounded compute/network/DB/storage/AI tiles inside pale-blue cluster containers.
+3. **Style 3 — ByteByteGo Illustrated Icon Flow (`03_bytebytego_flow.py`)**: Newsletter explainer style—flat duotone charcoal-outlined icons, circled step badges (`①`–`⑨`), dotted group containers, and lime-highlighted connectors.
+4. **Style 4 — System Design Blueprint Poster (`04_blueprint_poster.py`)**: High-density reference poster—editorial serif title, 3-color callout system (`Metrics`, `Options`, `Security`), 3D database cylinders, `#Hashtag` blocks, segmented queues, and inline schema tables.
+5. **Style 5 — Sequence Diagram (`05_sequence_diagram.py`)**: Lifelines, activation bars, self-calls, UML `alt`/`opt`/`loop` frames, and numbered request/response arrows.
+6. **Style 6 — Data-Flow / ML Pipeline (`06_dataflow_pipeline.py`)**: Stage cards with inline throughput/latency telemetry pills (`45k evt/s`, `p99: 14ms`) and a central streaming event bus.
+7. **Style 7 — ERD / Database Schema (`07_erd_schema.py`)**: Database tables with gold `PK`, blue `FK`, and green `UK` badges, SQL types, and orthogonal `1:N` cardinality connectors.
 
 ---
 
-## One-Command Installation (`scripts/install_skill.py`)
+## Key v2.0 Capabilities
+
+- **Automated Geometry & Overlap Validator (`scripts/layout_validator.py`)**: Catches out-of-bounds nodes, sibling collisions, cramped spacing, text overflow risk, and arrows intersecting zone header pills before rendering.
+- **Declarative JSON Spec Renderer (`scripts/render_spec.py`)**: Author a single JSON spec (`examples/spec_rag_platform.json`), validate it, and export **300-DPI PNG + SVG + Interactive HTML** in one command.
+- **Standalone Interactive HTML Viewer (`export_interactive_html`)**: Zero-dependency HTML wrapping crisp inline SVG with mouse-wheel zoom/pan, search, **Semantic Node Inspector** (showing `explanation` and `source_file` citations), light/dark toggle, and one-click SVG/PDF export.
+- **Repository Authoring Contract (`references/repository-authoring.md`)**: Enforces tracing real entrypoints and citing exact source files/symbols to prevent hallucinated architecture boxes.
+- **Environment Diagnostics (`scripts/doctor.py`)**: One-command health check for dependencies and skill integrity.
+
+---
+
+## Quick Usage
 
 ```bash
-# List detected harnesses and target paths:
+# 1. Check environment & skill integrity
+python scripts/doctor.py
+
+# 2. Validate & render declarative JSON spec to PNG + SVG + Interactive HTML
+python scripts/render_spec.py examples/spec_rag_platform.json \
+  --out-png examples/previews/08_spec_rag_platform.png \
+  --out-svg examples/previews/08_spec_rag_platform.svg \
+  --out-html examples/previews/08_spec_rag_platform.html
+
+# 3. Run automated test suite
+python -m unittest discover -s tests -v
+```
+
+---
+
+## Multi-Agent Compatibility & Installation
+
+```bash
 python scripts/install_skill.py --list
-
-# Install globally for Antigravity, Claude Code, Codex, and OpenCode:
 python scripts/install_skill.py --scope global --targets antigravity,claude,codex,opencode
-
-# Install into a specific project workspace (including an AGENTS.md pointer for DeepSeek/Aider/Cline):
 python scripts/install_skill.py --scope workspace --workspace /path/to/your/repo --targets all
 ```
+
+Works across **Antigravity (AGY)**, **Claude Code**, **OpenAI Codex CLI**, **OpenCode**, **VS Code / GitHub Copilot**, **Cursor**, and **AGENTS.md**-compatible harnesses.
 
 ---
 
@@ -44,17 +58,27 @@ python scripts/install_skill.py --scope workspace --workspace /path/to/your/repo
 
 ```text
 system-architecture-diagrams/
-├── SKILL.md                        # Main cross-agent skill file (strict YAML frontmatter)
-├── README.md                       # Human overview & multi-harness installation guide
+├── SKILL.md                        # Cross-agent skill definition & 7-style Type Router
+├── README.md                       # Overview & CLI guide
 ├── references/
-│   └── style-recipes.md            # Exact palettes, layout math, and anti-overlap rules
+│   ├── style-recipes.md            # Exact palettes, layout math, and anti-overlap rules
+│   └── repository-authoring.md     # Source-backed codebase grounding contract
 ├── scripts/
-│   ├── diagram_kit.py              # Reusable pure-Python Matplotlib primitives for all 4 styles
-│   └── install_skill.py            # Cross-platform installer for AGY, Claude, Codex, OpenCode, etc.
-└── examples/
-    ├── 01_zoned_cards.py           # Style 1 reference script
-    ├── 02_cloud_icons.py           # Style 2 reference script
-    ├── 03_bytebytego_flow.py       # Style 3 reference script
-    ├── 04_blueprint_poster.py      # Style 4 reference script
-    └── previews/                   # Rendered 300-DPI PNG previews of all 4 styles
+│   ├── diagram_kit.py              # Pure-Python primitives for all 7 styles + Interactive HTML export
+│   ├── layout_validator.py         # Automated overlap, bounds, pill-collision & text overflow gate
+│   ├── render_spec.py              # Declarative JSON spec -> PNG + SVG + Interactive HTML
+│   ├── doctor.py                   # Environment & skill integrity diagnostics
+│   └── install_skill.py            # Cross-harness skill installer
+├── examples/
+│   ├── 01_zoned_cards.py           # Style 1: Zoned Pastel Cards
+│   ├── 02_cloud_icons.py           # Style 2: Cloud Icon Clusters
+│   ├── 03_bytebytego_flow.py       # Style 3: ByteByteGo Illustrated Flow
+│   ├── 04_blueprint_poster.py      # Style 4: System Design Blueprint Poster
+│   ├── 05_sequence_diagram.py      # Style 5: Sequence Diagram
+│   ├── 06_dataflow_pipeline.py     # Style 6: Data-Flow / ML Pipeline
+│   ├── 07_erd_schema.py            # Style 7: ERD / Database Schema
+│   ├── spec_rag_platform.json      # Declarative JSON spec example
+│   └── previews/                   # Rendered 300-DPI PNG, SVG & Interactive HTML previews
+└── tests/
+    └── test_skill.py               # Automated tests for validator, renderer, HTML export & all examples
 ```
