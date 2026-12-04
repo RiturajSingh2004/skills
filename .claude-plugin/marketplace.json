@@ -17,6 +17,15 @@
       "skills": [
         "./skills/system-architecture-diagrams"
       ]
+    },
+    {
+      "name": "regional-geography-mastery",
+      "description": "Generates unabridged 20-point graduate regional geography dossiers grounded in formal spatial theories, live official statistics, boundary-verified maps, and an NCERT-style two-column PDF compiler with dedicated full-page map plates.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/regional-geography-mastery"
+      ]
     }
   ]
 }

@@ -2,7 +2,7 @@
   "name": "rituraj-skills",
   "displayName": "Rituraj's Agent Skills",
   "version": "1.0.0",
-  "description": "Curated, cross-agent engineering skills for Antigravity, Claude Code, Codex, OpenCode, and custom harnesses — starting with publication-grade programmatic system architecture diagrams.",
+  "description": "Curated, cross-agent engineering and academic skills for Antigravity, Claude Code, Codex, OpenCode, and custom harnesses — including programmatic system architecture diagrams and unabridged graduate regional geography dossiers.",
   "author": {
     "name": "Rituraj Singh",
     "url": "https://github.com/RiturajSingh2004"
@@ -12,6 +12,7 @@
   "suggestedPrompts": [
     "Generate a clean zoned pastel system architecture diagram for this repository",
     "Draw a ByteByteGo-style request lifecycle diagram with real Prometheus, Grafana, and Redis logos",
-    "Create a dense System Design Blueprint poster with Metrics, Options, and Security callouts"
+    "Create a dense System Design Blueprint poster with Metrics, Options, and Security callouts",
+    "Teach me exhaustive graduate-level geography of the Sichuan Basin or West Region of the USA with NCERT two-column PDF output"
   ]
 }
