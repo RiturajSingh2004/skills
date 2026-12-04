@@ -25,6 +25,7 @@ def run_doctor() -> dict:
         "references/style-recipes.md",
         "references/repository-authoring.md",
         "scripts/diagram_kit.py",
+        "scripts/auto_layout.py",
         "scripts/layout_validator.py",
         "scripts/render_spec.py",
         "scripts/install_skill.py",
@@ -36,6 +37,7 @@ def run_doctor() -> dict:
         "examples/06_dataflow_pipeline.py",
         "examples/07_erd_schema.py",
         "examples/spec_rag_platform.json",
+        "examples/spec_zero_coord_pr_diff.json",
     ]
     missing_files = [f for f in required_files if not os.path.exists(os.path.join(ROOT, f))]
 
@@ -60,6 +62,9 @@ def run_doctor() -> dict:
             "png_300dpi": has_matplotlib and has_numpy,
             "svg_vector": has_matplotlib and has_numpy,
             "interactive_html": has_matplotlib and has_numpy,
+            "clickable_svg_paths": has_matplotlib and has_numpy,
+            "auto_layout": True,
+            "git_diff_overlay": True,
             "layout_validator": True,
             "native_mingrammer_diagrams": has_diagrams and has_dot,
         },

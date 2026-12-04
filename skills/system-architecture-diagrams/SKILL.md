@@ -3,7 +3,7 @@ name: system-architecture-diagrams
 description: Generates clean, publication-grade system architecture, sequence, data-flow/ML pipeline, and ERD diagrams as 300-DPI PNG, vector SVG, and standalone interactive HTML (zoom/pan, search, node inspector, light/dark theme) using programmatic Python code (never blurry AI image generation). Includes an automated geometry/overlap validator, declarative JSON spec renderer, source-backed repository authoring contract, and 7 visual styles/diagram types. Use whenever the user asks to create, draw, redesign, or export a system architecture, sequence flow, ML/data pipeline, database ERD, cloud infrastructure, or system design diagram.
 ---
 
-# System Architecture Diagrams Skill (v2.0)
+# System Architecture Diagrams Skill (v2.1)
 
 Generate crisp, **layout-validated**, publication-grade diagrams as **300-DPI PNG**, **vector SVG**, and **standalone Interactive HTML** — **100% programmatically in Python** (requiring only `matplotlib` + `numpy`).
 
@@ -42,11 +42,12 @@ python scripts/doctor.py
 Verifies Python, `matplotlib`, `numpy`, skill files, and optional Graphviz/`diagrams`.
 
 ### Step 2: Choose Authoring Mode
-- **Mode A — Declarative JSON Spec (Recommended for Architecture & Data-Flow + Interactive HTML):**
-  1. Author a `diagram_spec.json` with `canvas`, `zones`, `nodes` (including `source_file` and `explanation`), and `edges` (see [examples/spec_rag_platform.json](./examples/spec_rag_platform.json)).
-  2. Validate and render PNG + SVG + Interactive HTML in one command:
+- **Mode A — Zero-Coordinate Declarative JSON Spec (Recommended for Architecture, Data-Flow, PR Diffs & Interactive HTML):**
+  1. Author a `diagram_spec.json` with `zones`, `nodes` (including `source_file` and `explanation` — **omit `x, y, w, h`** and `auto_layout.py` computes a collision-free layout automatically!), and `edges` (see [examples/spec_zero_coord_pr_diff.json](./examples/spec_zero_coord_pr_diff.json)).
+  2. Validate and render PNG + SVG + clickable Interactive HTML (with optional Git PR diff overlay) in one command:
      ```bash
      python scripts/render_spec.py diagram_spec.json \
+       --highlight-diff HEAD~1 \
        --out-png system_architecture_diagram.png \
        --out-svg system_architecture_diagram.svg \
        --out-html system_architecture_diagram.html

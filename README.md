@@ -124,6 +124,17 @@ Click any section below to expand the rendered 300-DPI preview and jump directly
 
 </details>
 
+<details>
+<summary><b>9. Zero-Coordinate Auto-Layout & Git PR Diff Overlay</b> — Auto-Positioned + <code>+ NEW</code> / <code>~ MOD</code> / <code>- DEL</code> Badges + Clickable SVG (Click to expand)</summary>
+<br>
+
+- **Source spec (zero coordinates!):** [`skills/system-architecture-diagrams/examples/spec_zero_coord_pr_diff.json`](./skills/system-architecture-diagrams/examples/spec_zero_coord_pr_diff.json)
+- **Outputs:** 300-DPI PNG + vector SVG + [Clickable Interactive HTML](./skills/system-architecture-diagrams/examples/previews/09_zero_coord_pr_diff.html) (click any box on the diagram to highlight upstream/downstream paths, toggle **Live Flow**, or filter **Changed Only**).
+
+[![Zero-Coordinate Auto-Layout & PR Diff](./skills/system-architecture-diagrams/examples/previews/09_zero_coord_pr_diff.png)](./skills/system-architecture-diagrams/examples/spec_zero_coord_pr_diff.json)
+
+</details>
+
 ---
 
 ## Installation & Usage
@@ -210,9 +221,10 @@ skills/
         │   ├── style-recipes.md              # Palettes, typography & anti-overlap geometry
         │   └── repository-authoring.md       # Source-backed codebase grounding contract
         ├── scripts/
-        │   ├── diagram_kit.py                # 7-style vector primitives + Interactive HTML export
+        │   ├── diagram_kit.py                # 7-style primitives + clickable SVG HTML export
+        │   ├── auto_layout.py                # Pure-Python zero-coordinate auto-layout solver
         │   ├── layout_validator.py           # Automated overlap, bounds & pill-collision gate
-        │   ├── render_spec.py                # Declarative JSON spec -> PNG + SVG + HTML
+        │   ├── render_spec.py                # Declarative JSON spec + --highlight-diff -> PNG/SVG/HTML
         │   ├── doctor.py                     # Environment & skill integrity diagnostics
         │   └── install_skill.py              # Cross-harness installer CLI
         ├── examples/

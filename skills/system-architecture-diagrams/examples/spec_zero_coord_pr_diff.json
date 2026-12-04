@@ -1,0 +1,118 @@
+{
+  "title": "Zero-Coordinate Auto-Layout & PR Diff Architecture",
+  "subtitle": "No (x, y, w, h) supplied — auto-laid-out in Python with Git PR Diff badges & clickable SVG",
+  "style": "dataflow",
+  "layout": "bands",
+  "zones": [
+    { "id": "edge", "title": "1. EDGE & AUTH", "color": "slate" },
+    { "id": "core", "title": "2. PAYMENT & LEDGER CORE", "color": "purple" },
+    { "id": "risk", "title": "3. AI FRAUD & COMPLIANCE", "color": "amber" },
+    { "id": "data", "title": "4. STORAGE, EVENTS & AUDIT", "color": "teal" }
+  ],
+  "nodes": [
+    {
+      "id": "checkout_ui",
+      "zone": "edge",
+      "title": "Checkout SDK",
+      "subtitle": "Web + iOS/Android\nIdempotency Keys",
+      "metric": "p99: 18ms",
+      "color": "slate",
+      "step": 1,
+      "source_file": "sdk/checkout_client.ts"
+    },
+    {
+      "id": "auth_gw",
+      "zone": "edge",
+      "title": "mTLS API Gateway",
+      "subtitle": "OAuth2 + Rate Limit\nWAF Rules",
+      "metric": "12k req/s",
+      "color": "blue",
+      "step": 2,
+      "source_file": "gateway/mtls_router.go"
+    },
+    {
+      "id": "pay_orch",
+      "zone": "core",
+      "title": "Payment Orchestrator",
+      "subtitle": "Smart Rail Routing\nRetry State Machine",
+      "metric": "99.99% SLA",
+      "color": "purple",
+      "step": 3,
+      "source_file": "services/payment_orchestrator.py",
+      "explanation": "Coordinates authorization, fraud scoring, and double-entry ledger commits."
+    },
+    {
+      "id": "ledger_svc",
+      "zone": "core",
+      "title": "Double-Entry Ledger",
+      "subtitle": "Serializable Tx\nMulti-Currency FX",
+      "metric": "p99: 9ms",
+      "color": "purple",
+      "step": 4,
+      "source_file": "services/ledger_engine.py",
+      "explanation": "Immutable debit/credit journal with optimistic concurrency checks."
+    },
+    {
+      "id": "fraud_ml",
+      "zone": "risk",
+      "title": "Real-Time Fraud GNN",
+      "subtitle": "Graph Velocity Features\nONNX Runtime",
+      "metric": "p99: 11ms",
+      "color": "amber",
+      "step": 5,
+      "source_file": "ml/fraud_gnn_scorer.py",
+      "explanation": "Scores device/card graph features in <12ms before capture."
+    },
+    {
+      "id": "sanctions",
+      "zone": "risk",
+      "title": "Travel Rule Screener",
+      "subtitle": "OFAC + FATF Checks\nLegacy V1 Rule Set",
+      "metric": "Deprecated",
+      "color": "slate",
+      "step": 6,
+      "source_file": "compliance/legacy_screener.py",
+      "explanation": "Legacy synchronous rule engine slated for removal in PR #418."
+    },
+    {
+      "id": "pg_cluster",
+      "zone": "data",
+      "title": "PostgreSQL Shards",
+      "subtitle": "Partitioned Ledger\nSync Read Replicas",
+      "metric": "16 Shards",
+      "color": "teal",
+      "step": 7,
+      "source_file": "storage/postgres_shards.sql"
+    },
+    {
+      "id": "outbox_bus",
+      "zone": "data",
+      "title": "Transactional Outbox",
+      "subtitle": "CDC -> Kafka Topics\nExactly-Once Delivery",
+      "metric": "40k msg/s",
+      "color": "teal",
+      "step": 8,
+      "source_file": "events/outbox_relay.py"
+    },
+    {
+      "id": "recon_worker",
+      "zone": "data",
+      "title": "Settlement Reconciler",
+      "subtitle": "T+0 Bank Statement Diff\nSlack Anomaly Alerts",
+      "metric": "Hourly",
+      "color": "green",
+      "step": 9,
+      "source_file": "workers/reconciler.py"
+    }
+  ],
+  "edges": [
+    { "from": "checkout_ui", "to": "auth_gw", "color": "#2563EB" },
+    { "from": "auth_gw", "to": "pay_orch", "label": "Auth Tx", "color": "#4C1D95" },
+    { "from": "pay_orch", "to": "ledger_svc", "label": "Book", "color": "#7C3AED" },
+    { "from": "pay_orch", "to": "fraud_ml", "label": "Score", "color": "#D97706" },
+    { "from": "fraud_ml", "to": "sanctions", "color": "#64748B", "dashed": true },
+    { "from": "ledger_svc", "to": "pg_cluster", "label": "Commit", "color": "#0D9488" },
+    { "from": "pay_orch", "to": "outbox_bus", "label": "Emit", "color": "#0D9488" },
+    { "from": "outbox_bus", "to": "recon_worker", "label": "Stream", "color": "#16A34A" }
+  ]
+}

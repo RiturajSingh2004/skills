@@ -14,13 +14,13 @@ A cross-agent skill package for generating **clean, layout-validated, 100% progr
 
 ---
 
-## Key v2.0 Capabilities
+## Key v2.1 Capabilities
 
+- **Pure-Python Zero-Coordinate Auto-Layout (`scripts/auto_layout.py`)**: Omit `x, y, w, h` in `diagram_spec.json`; Python auto-sizes nodes from text, orders zones/nodes topologically (`bands`, `lr`, or `tb`), and routes cross-zone edges through dedicated corridors and gutters.
 - **Automated Geometry & Overlap Validator (`scripts/layout_validator.py`)**: Catches out-of-bounds nodes, sibling collisions, cramped spacing, text overflow risk, and arrows intersecting zone header pills before rendering.
-- **Declarative JSON Spec Renderer (`scripts/render_spec.py`)**: Author a single JSON spec (`examples/spec_rag_platform.json`), validate it, and export **300-DPI PNG + SVG + Interactive HTML** in one command.
-- **Standalone Interactive HTML Viewer (`export_interactive_html`)**: Zero-dependency HTML wrapping crisp inline SVG with mouse-wheel zoom/pan, search, **Semantic Node Inspector** (showing `explanation` and `source_file` citations), light/dark toggle, and one-click SVG/PDF export.
-- **Repository Authoring Contract (`references/repository-authoring.md`)**: Enforces tracing real entrypoints and citing exact source files/symbols to prevent hallucinated architecture boxes.
-- **Environment Diagnostics (`scripts/doctor.py`)**: One-command health check for dependencies and skill integrity.
+- **On-Canvas Clickable Interactive HTML (`export_interactive_html`)**: Semantic SVG IDs (`id="node-..."`, `id="edge-..."`) unlock direct on-canvas clicking to highlight upstream/downstream paths, **Live Flow** edge animation, search, Semantic Node Inspector (`explanation` + `source_file`), light/dark toggle, and SVG/PDF export.
+- **Git / PR Diff Overlay (`--highlight-diff` / `--changed-files`)**: Matches `node.source_file` against `git diff` to highlight `+ NEW`, `~ MOD`, and `- DEL` components on PNG, SVG, and Interactive HTML (with a **Changed Only** filter).
+- **Repository Authoring Contract (`references/repository-authoring.md`) & `doctor.py`**: Trace real entrypoints and run one-command diagnostics.
 
 ---
 

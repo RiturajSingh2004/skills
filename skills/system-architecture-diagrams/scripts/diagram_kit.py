@@ -124,6 +124,13 @@ def draw_zone(
     )
 
 
+DIFF_BADGE_STYLES = {
+    "added": ("+ NEW", "#DCFCE7", "#16A34A", "#14532D"),
+    "modified": ("~ MOD", "#FEF3C7", "#D97706", "#78350F"),
+    "deleted": ("- DEL", "#FFE4E6", "#E11D48", "#881337"),
+}
+
+
 def draw_card(
     ax,
     x: float,
@@ -137,8 +144,29 @@ def draw_card(
     dashed: bool = False,
     title_size: float = 9.3,
     sub_size: float = 7.6,
+    gid: str | None = None,
+    diff_status: str | None = None,
 ):
     fill, border, title_color = PALETTE_STYLE1[color_key]
+    if diff_status == "deleted":
+        dashed = True
+
+    if diff_status in DIFF_BADGE_STYLES:
+        _, dfill, dborder, _ = DIFF_BADGE_STYLES[diff_status]
+        halo = FancyBboxPatch(
+            (x - 0.05, y - 0.05),
+            w + 0.10,
+            h + 0.10,
+            boxstyle="round,pad=0.03,rounding_size=0.17",
+            facecolor="none",
+            edgecolor=dborder,
+            linewidth=2.2,
+            linestyle="--" if diff_status == "deleted" else "-",
+            alpha=0.85,
+            zorder=2,
+        )
+        ax.add_patch(halo)
+
     shadow = FancyBboxPatch(
         (x + 0.04, y - 0.04),
         w,
@@ -162,6 +190,8 @@ def draw_card(
         linestyle="--" if dashed else "-",
         zorder=3,
     )
+    if gid:
+        box.set_gid(f"node-{gid}")
     ax.add_patch(box)
 
     if subtitle:
@@ -224,6 +254,31 @@ def draw_card(
             zorder=7,
         )
 
+    if diff_status in DIFF_BADGE_STYLES:
+        dlabel, dfill, dborder, dink = DIFF_BADGE_STYLES[diff_status]
+        dpill = FancyBboxPatch(
+            (x + w - 0.72, y + h - 0.13),
+            0.68,
+            0.24,
+            boxstyle="round,pad=0.02,rounding_size=0.08",
+            facecolor=dfill,
+            edgecolor=dborder,
+            linewidth=1.2,
+            zorder=6,
+        )
+        ax.add_patch(dpill)
+        ax.text(
+            x + w - 0.38,
+            y + h - 0.01,
+            dlabel,
+            ha="center",
+            va="center",
+            fontsize=6.4,
+            fontweight="bold",
+            color=dink,
+            zorder=7,
+        )
+
 
 def draw_arrow(
     ax,
@@ -235,6 +290,7 @@ def draw_arrow(
     dashed: bool = False,
     rad: float = 0.0,
     both: bool = False,
+    gid: str | None = None,
 ):
     style = "<|-|>" if both else "-|>"
     arrow = FancyArrowPatch(
@@ -247,6 +303,8 @@ def draw_arrow(
         linestyle="--" if dashed else "-",
         zorder=5,
     )
+    if gid:
+        arrow.set_gid(gid)
     ax.add_patch(arrow)
     if label:
         mx = (start[0] + end[0]) / 2 + label_offset[0]
@@ -1102,9 +1160,11 @@ def draw_pipeline_stage(
     metric: str = "",
     color_key: str = "teal",
     step: int | str | None = None,
+    gid: str | None = None,
+    diff_status: str | None = None,
 ):
     """Draw a data/ML pipeline stage card with an optional inline telemetry pill."""
-    draw_card(ax, x, y, w, h, title, subtitle, color_key=color_key, step=step)
+    draw_card(ax, x, y, w, h, title, subtitle, color_key=color_key, step=step, gid=gid, diff_status=diff_status)
     if metric:
         _, border, ink = PALETTE_STYLE1.get(color_key, PALETTE_STYLE1["teal"])
         pill_w = min(w - 0.24, max(1.15, len(metric) * 0.082 + 0.26))
@@ -1229,22 +1289,24 @@ def export_interactive_html(
     title: str = "System Architecture Diagram",
     subtitle: str = "",
     nodes: list[dict] | None = None,
+    edges: list[dict] | None = None,
     validation_report: dict | None = None,
     bg: str = "#FAFBFD",
 ) -> str:
     """
     Export a Matplotlib figure as a zero-dependency standalone interactive HTML viewer
-    with inline SVG, zoom/pan controls, node search & Semantic Inspector sidebar,
-    source-file citations, light/dark chrome toggle, and one-click SVG download.
+    with inline semantic SVG (`id="node-..."`, `id="edge-..."`), direct on-canvas click
+    to highlight upstream/downstream paths, live edge flow animation, PR diff filter,
+    search, Semantic Inspector sidebar, light/dark chrome, and SVG/PDF export.
     """
     svg_buf = io.StringIO()
     fig.savefig(svg_buf, format="svg", facecolor=bg, bbox_inches="tight", pad_inches=0.18)
     svg_markup = svg_buf.getvalue()
-    # Strip XML declaration so SVG embeds cleanly in HTML5
     if svg_markup.lstrip().startswith("<?xml"):
         svg_markup = svg_markup[svg_markup.find("<svg") :]
 
     nodes_json = json.dumps(nodes or [], indent=2)
+    edges_json = json.dumps(edges or [], indent=2)
     val_badge = ""
     if validation_report:
         ok = validation_report.get("ok", True)
@@ -1252,6 +1314,9 @@ def export_interactive_html(
         warns = validation_report.get("warning_count", 0)
         cls = "badge-ok" if ok else "badge-err"
         val_badge = f'<span class="badge {cls}">Layout Gate: {"PASS" if ok else "FAIL"} ({errs} err / {warns} warn)</span>'
+
+    has_diff = any(n.get("diff_status") for n in (nodes or []))
+    diff_btn = '<button id="diff-btn" onclick="toggleDiffOnly()">Changed Only</button>' if has_diff else ""
 
     doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -1265,11 +1330,11 @@ def export_interactive_html(
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }}
   header {{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--border); }}
-  header h1 {{ margin: 0; font-size: 16px; }}
+  header h1 {{ margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
   header p {{ margin: 2px 0 0; font-size: 12px; color: var(--muted); }}
-  .toolbar {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
-  button {{ background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; }}
-  button:hover {{ border-color: var(--accent); }}
+  .toolbar {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
+  button {{ background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; transition: all 0.15s; }}
+  button:hover, button.active-btn {{ border-color: var(--accent); color: var(--accent); font-weight: 600; }}
   .badge {{ font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 600; }}
   .badge-ok {{ background: #dcfce7; color: #166534; }}
   .badge-err {{ background: #fee2e2; color: #991b1b; }}
@@ -1278,25 +1343,41 @@ def export_interactive_html(
   #viewport:active {{ cursor: grabbing; }}
   #stage {{ transform-origin: 0 0; position: absolute; top: 20px; left: 20px; }}
   #stage svg {{ display: block; max-width: none; height: auto; border-radius: 10px; box-shadow: 0 8px 28px rgba(15,23,42,0.10); }}
-  aside {{ width: 320px; background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }}
+  #stage svg g[id^="text_"] {{ pointer-events: none; }}
+  #stage svg g[id^="node-"] {{ cursor: pointer; transition: opacity 0.2s, filter 0.2s; }}
+  #stage svg g[id^="node-"]:hover path {{ filter: drop-shadow(0 0 6px rgba(37,99,235,0.45)); }}
+  #stage svg g[id^="edge-"] {{ transition: opacity 0.2s, filter 0.2s; }}
+  #stage.has-focus svg g[id^="node-"].dimmed, #stage.has-focus svg g[id^="edge-"].dimmed {{ opacity: 0.18; }}
+  #stage.has-focus svg g[id^="node-"].focused path {{ stroke-width: 2.8px !important; filter: drop-shadow(0 0 8px rgba(37,99,235,0.60)); }}
+  #stage.has-focus svg g[id^="edge-"].focused path {{ stroke-width: 2.6px !important; filter: drop-shadow(0 0 5px rgba(37,99,235,0.45)); }}
+  @keyframes dashflow {{ to {{ stroke-dashoffset: -24; }} }}
+  #stage.live-flow svg g[id^="edge-"] path {{ stroke-dasharray: 7 5 !important; animation: dashflow 0.85s linear infinite; }}
+  aside {{ width: 340px; background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }}
   .search-wrap {{ padding: 10px 12px; border-bottom: 1px solid var(--border); }}
   .search-wrap input {{ width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; }}
   #node-list {{ flex: 1; overflow-y: auto; padding: 8px 12px; }}
-  .node-card {{ border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; cursor: pointer; background: var(--bg); }}
-  .node-card:hover, .node-card.active {{ border-color: var(--accent); }}
-  .node-title {{ font-weight: 700; font-size: 13px; }}
+  .node-card {{ border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; cursor: pointer; background: var(--bg); transition: border-color 0.15s; }}
+  .node-card:hover, .node-card.active {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }}
+  .node-title {{ font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }}
   .node-meta {{ font-size: 11px; color: var(--muted); margin-top: 3px; }}
   .node-exp {{ font-size: 12px; margin-top: 6px; line-height: 1.45; }}
   .src-chip {{ display: inline-block; margin-top: 6px; font-family: ui-monospace, monospace; font-size: 11px; background: rgba(37,99,235,0.12); color: var(--accent); padding: 2px 6px; border-radius: 4px; }}
+  .diff-pill {{ font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 700; text-transform: uppercase; }}
+  .diff-added {{ background: #dcfce7; color: #166534; }}
+  .diff-modified {{ background: #fef3c7; color: #92400e; }}
+  .diff-deleted {{ background: #fee2e2; color: #991b1b; }}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>{html.escape(title)} {val_badge}</h1>
-    <p>{html.escape(subtitle or "Interactive Architecture Viewer — Wheel to zoom, drag to pan, click nodes in inspector")}</p>
+    <p>{html.escape(subtitle or "Click any diagram box to trace upstream/downstream paths · Wheel to zoom · Drag to pan")}</p>
   </div>
   <div class="toolbar">
+    <button id="flow-btn" onclick="toggleFlow()">Live Flow</button>
+    {diff_btn}
+    <button onclick="clearFocus()">Clear Focus</button>
     <button onclick="zoomBy(1.2)">Zoom +</button>
     <button onclick="zoomBy(0.83)">Zoom -</button>
     <button onclick="resetView()">Fit</button>
@@ -1314,7 +1395,9 @@ def export_interactive_html(
 </main>
 <script>
 const NODES = {nodes_json};
-let scale = 0.72, tx = 20, ty = 20, dragging = false, sx = 0, sy = 0;
+const EDGES = {edges_json};
+let scale = 0.72, tx = 20, ty = 20, dragging = false, moved = false, sx = 0, sy = 0;
+let focusedNodeId = null, diffOnly = false;
 const vp = document.getElementById("viewport");
 const stage = document.getElementById("stage");
 
@@ -1331,10 +1414,73 @@ function resetView() {{
   tx = 20; ty = 20; applyTransform();
 }}
 vp.addEventListener("wheel", (e) => {{ e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 0.89); }}, {{ passive: false }});
-vp.addEventListener("mousedown", (e) => {{ dragging = true; sx = e.clientX - tx; sy = e.clientY - ty; }});
+vp.addEventListener("mousedown", (e) => {{ dragging = true; moved = false; sx = e.clientX - tx; sy = e.clientY - ty; }});
 window.addEventListener("mouseup", () => dragging = false);
-window.addEventListener("mousemove", (e) => {{ if (!dragging) return; tx = e.clientX - sx; ty = e.clientY - sy; applyTransform(); }});
+window.addEventListener("mousemove", (e) => {{
+  if (!dragging) return;
+  if (Math.abs(e.clientX - sx - tx) > 3 || Math.abs(e.clientY - sy - ty) > 3) moved = true;
+  tx = e.clientX - sx; ty = e.clientY - sy; applyTransform();
+}});
+vp.addEventListener("click", (e) => {{
+  if (moved) return;
+  const g = e.target.closest('g[id^="node-"]');
+  if (g) {{
+    const nid = g.id.slice(5);
+    focusNode(focusedNodeId === nid ? null : nid);
+  }} else if (!e.target.closest('g[id^="edge-"]')) {{
+    clearFocus();
+  }}
+}});
 
+function focusNode(nid) {{
+  focusedNodeId = nid;
+  const allNodeEls = stage.querySelectorAll('g[id^="node-"]');
+  const allEdgeEls = stage.querySelectorAll('g[id^="edge-"]');
+  if (!nid) {{
+    stage.classList.remove("has-focus");
+    allNodeEls.forEach(el => el.classList.remove("focused", "dimmed"));
+    allEdgeEls.forEach(el => el.classList.remove("focused", "dimmed"));
+    renderNodes();
+    return;
+  }}
+  stage.classList.add("has-focus");
+  const neighborNodes = new Set([nid]);
+  const activeEdgeIdx = new Set();
+  EDGES.forEach((e, idx) => {{
+    if (e.from === nid || e.to === nid) {{
+      neighborNodes.add(e.from);
+      neighborNodes.add(e.to);
+      activeEdgeIdx.add(idx);
+    }}
+  }});
+  allNodeEls.forEach(el => {{
+    const id = el.id.slice(5);
+    el.classList.toggle("focused", neighborNodes.has(id));
+    el.classList.toggle("dimmed", !neighborNodes.has(id));
+  }});
+  allEdgeEls.forEach(el => {{
+    const parts = el.id.split("-");
+    const idx = parseInt(parts[1], 10);
+    const hit = activeEdgeIdx.has(idx);
+    el.classList.toggle("focused", hit);
+    el.classList.toggle("dimmed", !hit);
+  }});
+  renderNodes();
+  const card = document.getElementById("card-" + nid);
+  if (card) card.scrollIntoView({{ behavior: "smooth", block: "nearest" }});
+}}
+
+function clearFocus() {{ focusNode(null); }}
+function toggleFlow() {{
+  stage.classList.toggle("live-flow");
+  document.getElementById("flow-btn").classList.toggle("active-btn");
+}}
+function toggleDiffOnly() {{
+  diffOnly = !diffOnly;
+  const btn = document.getElementById("diff-btn");
+  if (btn) btn.classList.toggle("active-btn", diffOnly);
+  renderNodes();
+}}
 function toggleTheme() {{ document.body.classList.toggle("dark"); }}
 function downloadSVG() {{
   const svg = stage.querySelector("svg").outerHTML;
@@ -1347,16 +1493,19 @@ function downloadSVG() {{
 function renderNodes() {{
   const q = document.getElementById("search").value.toLowerCase();
   const list = document.getElementById("node-list");
-  const filtered = NODES.filter(n => JSON.stringify(n).toLowerCase().includes(q));
-  if (!filtered.length) {{ list.innerHTML = '<p style="color:var(--muted);font-size:12px;">No annotated components match.</p>'; return; }}
-  list.innerHTML = filtered.map((n, i) => `
-    <div class="node-card" onclick="this.classList.toggle('active')">
-      <div class="node-title">${{n.step ? '#' + n.step + ' · ' : ''}}${{n.title || n.id}}</div>
+  const filtered = NODES.filter(n => (!diffOnly || n.diff_status) && JSON.stringify(n).toLowerCase().includes(q));
+  if (!filtered.length) {{ list.innerHTML = '<p style="color:var(--muted);font-size:12px;">No matching components.</p>'; return; }}
+  list.innerHTML = filtered.map((n) => {{
+    const active = focusedNodeId === n.id ? "active" : "";
+    const dpill = n.diff_status ? `<span class="diff-pill diff-${{n.diff_status}}">${{n.diff_status}}</span>` : "";
+    return `
+    <div id="card-${{n.id}}" class="node-card ${{active}}" onclick="focusNode('${{n.id}}')">
+      <div class="node-title"><span>${{n.step ? '#' + n.step + ' · ' : ''}}${{n.title || n.id}}</span>${{dpill}}</div>
       <div class="node-meta">${{n.zone ? 'Zone: ' + n.zone : ''}} ${{n.subtitle ? '· ' + n.subtitle.replace(/\\n/g, ' ') : ''}}</div>
       ${{n.explanation ? `<div class="node-exp">${{n.explanation}}</div>` : ''}}
       ${{n.source_file ? `<div class="src-chip">${{n.source_file}}</div>` : ''}}
-    </div>
-  `).join("");
+    </div>`;
+  }}).join("");
 }}
 renderNodes();
 window.addEventListener("load", resetView);
